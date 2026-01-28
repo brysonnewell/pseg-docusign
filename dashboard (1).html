@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PSEG Docusign Evaluation Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0052CC;
+            --primary-light: #4C9AFF;
+            --accent: #00C9A7;
+            --warning: #FFAB00;
+            --bg: #FAFBFC;
+            --surface: #FFFFFF;
+            --border: #DFE1E6;
+            --text: #172B4D;
+            --text-secondary: #5E6C84;
+            --shadow: rgba(9, 30, 66, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 2rem;
+            line-height: 1.6;
+        }
+
+        .dashboard {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: 2.5rem;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.75rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+            transform-origin: bottom;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px var(--shadow);
+        }
+
+        .stat-card:hover::before {
+            transform: scaleY(1);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .stat-subtext {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        .timeline-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2.5rem;
+            animation: fadeIn 0.8s ease-out 0.4s both;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--text);
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--accent) 0%, var(--accent) 33%, var(--primary) 33%, var(--primary) 66%, var(--border) 66%);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+            padding-left: 2rem;
+        }
+
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -2rem;
+            top: 0.25rem;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 3px solid var(--surface);
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+
+        .timeline-dot.completed {
+            background: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent);
+        }
+
+        .timeline-dot.current {
+            background: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary);
+            animation: pulse 2s infinite;
+        }
+
+        .timeline-dot.upcoming {
+            background: var(--surface);
+            box-shadow: 0 0 0 2px var(--border);
+        }
+
+        .timeline-content {
+            background: var(--bg);
+            padding: 1.25rem;
+            border-radius: 8px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .timeline-content.completed {
+            border-left-color: var(--accent);
+            opacity: 0.85;
+        }
+
+        .timeline-content.upcoming {
+            border-left-color: var(--border);
+            opacity: 0.6;
+        }
+
+        .timeline-date {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-description {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .phase-indicator {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 0.5rem;
+        }
+
+        .phase-indicator.discovery {
+            background: #E3FCEF;
+            color: #006644;
+        }
+
+        .phase-indicator.evaluation {
+            background: #DEEBFF;
+            color: #0747A6;
+        }
+
+        .phase-indicator.negotiation {
+            background: #FFF0B3;
+            color: #7F5F01;
+        }
+
+        .key-milestones {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .milestone {
+            background: var(--bg);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .milestone-date {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .milestone-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 0 2px var(--primary), 0 0 0 4px rgba(0, 82, 204, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 0 2px var(--primary), 0 0 0 8px rgba(0, 82, 204, 0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .timeline {
+                padding-left: 1.5rem;
+            }
+
+            .timeline-item {
+                padding-left: 1.5rem;
+            }
+
+            .timeline-dot {
+                left: -1.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <div class="header">
+            <h1>PSEG Docusign Evaluation</h1>
+            <p>Enterprise document management transformation initiative</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Days in Evaluation</div>
+                <div class="stat-value">42</div>
+                <div class="stat-subtext">Started Dec 15, 2024</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Current Phase</div>
+                <div class="stat-value">MSA Review</div>
+                <div class="stat-subtext">Technical & Legal Assessment</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Stakeholders Engaged</div>
+                <div class="stat-value">12</div>
+                <div class="stat-subtext">Across IT, Legal, Procurement</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Open Action Items</div>
+                <div class="stat-value">8</div>
+                <div class="stat-subtext">3 high priority</div>
+            </div>
+        </div>
+
+        <div class="timeline-section">
+            <h2 class="section-title">Evaluation Timeline</h2>
+            
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-dot completed"></div>
+                    <div class="timeline-content completed">
+                        <div class="timeline-date">Dec 2024</div>
+                        <div class="timeline-title">Initial Discovery</div>
+                        <div class="timeline-description">
+                            Identified pain points with current SAP integration, mapped stakeholder landscape, and established evaluation criteria.
+                        </div>
+                        <span class="phase-indicator discovery">Completed</span>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot current"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">Jan 2026</div>
+                        <div class="timeline-title">MSA Review & Technical Assessment</div>
+                        <div class="timeline-description">
+                            Legal team reviewing master service agreement terms. IT conducting technical architecture review and integration planning.
+                        </div>
+                        <span class="phase-indicator evaluation">In Progress</span>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot upcoming"></div>
+                    <div class="timeline-content upcoming">
+                        <div class="timeline-date">Feb 2026</div>
+                        <div class="timeline-title">Pilot Planning & Scoping</div>
+                        <div class="timeline-description">
+                            Define pilot scope, identify initial use cases, select pilot departments, and establish success metrics.
+                        </div>
+                        <span class="phase-indicator evaluation">Upcoming</span>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot upcoming"></div>
+                    <div class="timeline-content upcoming">
+                        <div class="timeline-date">Mar 2026</div>
+                        <div class="timeline-title">Commercial Negotiation</div>
+                        <div class="timeline-description">
+                            Finalize pricing structure, contract terms, and service level agreements for enterprise deployment.
+                        </div>
+                        <span class="phase-indicator negotiation">Upcoming</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="key-milestones">
+                <div class="milestone">
+                    <div class="milestone-date">Jan 31</div>
+                    <div class="milestone-title">MSA Review Complete</div>
+                </div>
+                <div class="milestone">
+                    <div class="milestone-date">Feb 15</div>
+                    <div class="milestone-title">Scoping Workshop</div>
+                </div>
+                <div class="milestone">
+                    <div class="milestone-date">Feb 28</div>
+                    <div class="milestone-title">Pilot Proposal</div>
+                </div>
+                <div class="milestone">
+                    <div class="milestone-date">Mar 20</div>
+                    <div class="milestone-title">Contract Execution</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
